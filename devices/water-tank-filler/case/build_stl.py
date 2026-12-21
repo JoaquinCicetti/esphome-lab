@@ -84,7 +84,8 @@ def drop2d():
 def wave2d(length=40, amp=2.2, period=13, w=1.6, n=60):
     top = [(-length/2 + length*i/n, amp*math.sin(2*math.pi*(-length/2 + length*i/n)/period) + w/2) for i in range(n + 1)]
     bot = [(-length/2 + length*i/n, amp*math.sin(2*math.pi*(-length/2 + length*i/n)/period) - w/2) for i in range(n, -1, -1)]
-    return CrossSection([top + bot])
+    # Counter-clockwise, or CrossSection treats the outline as a hole and drops it.
+    return CrossSection([(top + bot)[::-1]])
 
 def lid():
     plate = rounded_box(outer_w, outer_l, lid_t, corner_r)
