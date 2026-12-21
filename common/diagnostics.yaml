@@ -1,0 +1,25 @@
+# Health entities every device gets: Wi-Fi signal, uptime, version and a restart button.
+
+sensor:
+  - platform: wifi_signal
+    name: "Wi-Fi signal"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: version
+    name: "ESPHome version"
+    hide_timestamp: true
+
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+
+button:
+  - platform: restart
+    name: "Restart"
+    entity_category: diagnostic

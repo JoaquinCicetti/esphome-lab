@@ -1,0 +1,29 @@
+name: ESPHome configs
+
+on:
+  push:
+    paths: ["common/**", "devices/**/*.yaml", ".github/workflows/esphome.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install esphome
+      - name: Dummy secrets for validation
+        run: |
+          cp common/secrets.example.yaml common/secrets.yaml
+          key=$(python3 -c "import secrets,base64;print(base64.b64encode(secrets.token_bytes(32)).decode())")
+          sed -i "s#REPLACE_WITH_32_BYTE_BASE64_KEY=#${key}#" common/secrets.yaml
+      - name: Validate every device
+        run: |
+          for f in devices/*/*.yaml; do
+            echo "::group::$f"
+            esphome config "$f" > /dev/null
+            echo "::endgroup::"
+          done

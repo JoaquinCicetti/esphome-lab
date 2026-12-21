@@ -1,0 +1,14 @@
+{
+  "name": "esphome-lab",
+  "private": true,
+  "description": "ESPHome devices for my smart home, from water tank fillers to whatever's next.",
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

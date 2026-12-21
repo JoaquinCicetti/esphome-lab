@@ -1,0 +1,21 @@
+# Shared base for every device in this repo.
+# Needs these substitutions in the device file: name, friendly_name.
+# Secrets come from common/secrets.yaml (copy common/secrets.example.yaml).
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome          # OTA is encrypted with the same key as the API
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name} fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:

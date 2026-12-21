@@ -1,0 +1,259 @@
+# Water tank filler
+# NodeMCU ESP32 + resistive water level sensor + 5 V solenoid valve (NPN low side switch).
+#
+# Pins
+#   GPIO26 -> 220 ohm -> NPN base -> valve coil (low side)
+#   GPIO34 <- sensor S (analog, ADC1, input only)
+#   GPIO25 -> sensor +  (sensor is powered only while it is being read)
+#   GND    -> sensor -
+#
+# Talks to Home Assistant or any ESPHome native API client. No MQTT.
+# Build from the repo root:  esphome run devices/water-tank-filler/water-tank-filler.yaml
+
+substitutions:
+  name: water-tank-filler
+  friendly_name: Water Tank Filler
+  read_interval: 5s          # how often the level is sampled
+
+packages:
+  base: !include ../../common/base.yaml
+  diagnostics: !include ../../common/diagnostics.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  project:
+    name: joaquincicetti.water-tank-filler
+    version: "1.0.0"
+  on_boot:
+    priority: -100
+    then:
+      - switch.turn_off: valve
+
+esp32:
+  board: nodemcu-32s
+  framework:
+    type: esp-idf
+
+# ---------------------------------------------------------------------------
+# State kept across reboots
+# ---------------------------------------------------------------------------
+globals:
+  - id: fill_fault
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+# ---------------------------------------------------------------------------
+# Sensor power (GPIO25). Off between readings to slow corrosion of the traces.
+# ---------------------------------------------------------------------------
+output:
+  - platform: gpio
+    id: sensor_power
+    pin: GPIO25
+
+interval:
+  - interval: ${read_interval}
+    then:
+      - output.turn_on: sensor_power
+      - delay: 100ms                    # let the reading settle
+      - component.update: sensor_voltage
+      - output.turn_off: sensor_power
+
+# ---------------------------------------------------------------------------
+# Sensors
+# ---------------------------------------------------------------------------
+sensor:
+  - platform: adc
+    id: sensor_voltage
+    name: "Sensor voltage"
+    pin: GPIO34
+    attenuation: 12db                   # 0 to ~3.1 V range
+    update_interval: never              # read only from the interval above
+    samples: 8
+    accuracy_decimals: 3
+    unit_of_measurement: V
+    entity_category: diagnostic
+    filters:
+      - median:
+          window_size: 3
+          send_every: 1
+          send_first_at: 1
+
+  - platform: copy
+    id: water_level
+    source_id: sensor_voltage
+    name: "Water level"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: mdi:waves-arrow-up
+    filters:
+      - lambda: |-
+          const float v_empty = id(cal_empty).state;
+          const float v_full  = id(cal_full).state;
+          if (isnan(x) || v_full - v_empty < 0.05f) return NAN;
+          float pct = (x - v_empty) / (v_full - v_empty) * 100.0f;
+          if (pct < 0.0f) pct = 0.0f;
+          if (pct > 100.0f) pct = 100.0f;
+          return pct;
+    on_value:
+      then:
+        - script.execute: fill_logic
+
+# ---------------------------------------------------------------------------
+# Valve and mode switches
+# ---------------------------------------------------------------------------
+switch:
+  - platform: gpio
+    id: valve
+    name: "Valve"
+    pin: GPIO26
+    icon: mdi:valve
+    restore_mode: ALWAYS_OFF            # never open by itself after a reboot
+    on_turn_on:
+      - logger.log: "Valve opened"
+      - script.execute: max_fill_guard
+    on_turn_off:
+      - logger.log: "Valve closed"
+      - script.stop: max_fill_guard
+
+  - platform: template
+    id: auto_mode
+    name: "Auto fill"
+    icon: mdi:autorenew
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - script.execute: fill_logic
+    on_turn_off:
+      - switch.turn_off: valve
+
+# ---------------------------------------------------------------------------
+# Settings (saved in flash, survive reboots)
+# ---------------------------------------------------------------------------
+number:
+  - platform: template
+    id: low_mark
+    name: "Start filling below"
+    icon: mdi:arrow-collapse-down
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+  - platform: template
+    id: high_mark
+    name: "Stop filling at"
+    icon: mdi:arrow-collapse-up
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 80
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+  - platform: template
+    id: max_fill_minutes
+    name: "Max fill time"
+    icon: mdi:timer-alert-outline
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 120
+    step: 1
+    initial_value: 10
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+  - platform: template
+    id: cal_empty
+    name: "Calibration empty voltage"
+    unit_of_measurement: V
+    min_value: 0
+    max_value: 3.3
+    step: 0.01
+    initial_value: 0.0
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+  - platform: template
+    id: cal_full
+    name: "Calibration full voltage"
+    unit_of_measurement: V
+    min_value: 0
+    max_value: 3.3
+    step: 0.01
+    initial_value: 2.0
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+# ---------------------------------------------------------------------------
+# Fault reporting
+# ---------------------------------------------------------------------------
+binary_sensor:
+  - platform: template
+    id: fill_timeout
+    name: "Fill timeout"
+    device_class: problem
+    lambda: return id(fill_fault);
+
+button:
+  - platform: template
+    name: "Reset fill timeout"
+    icon: mdi:restore-alert
+    on_press:
+      - lambda: id(fill_fault) = false;
+      - script.execute: fill_logic
+
+# ---------------------------------------------------------------------------
+# Logic
+# ---------------------------------------------------------------------------
+script:
+  # Hysteresis fill: open at or below the low mark, close at or above the high mark.
+  # The high mark always closes the valve, even in manual mode (overflow guard).
+  - id: fill_logic
+    mode: queued
+    then:
+      - lambda: |-
+          const float level = id(water_level).state;
+          const float low   = id(low_mark).state;
+          const float high  = id(high_mark).state;
+          if (isnan(level)) return;
+
+          if (id(valve).state && level >= high) {
+            ESP_LOGI("fill", "Level %.0f%% reached the high mark, closing", level);
+            id(valve).turn_off();
+            return;
+          }
+          if (!id(auto_mode).state || id(fill_fault) || low >= high) return;
+          if (!id(valve).state && level <= low) {
+            ESP_LOGI("fill", "Level %.0f%% at or below the low mark, opening", level);
+            id(valve).turn_on();
+          }
+
+  # Safety: close the valve if it stays open longer than the max fill time
+  # (sensor broken, unplugged, or water supply too slow). Latches a fault
+  # that stops auto fill until "Reset fill timeout" is pressed.
+  - id: max_fill_guard
+    mode: restart
+    then:
+      - delay: !lambda "return (uint32_t) (id(max_fill_minutes).state * 60000.0f);"
+      - if:
+          condition:
+            switch.is_on: valve
+          then:
+            - logger.log:
+                level: WARN
+                format: "Max fill time reached, closing the valve and stopping auto fill"
+            - lambda: id(fill_fault) = true;
+            - switch.turn_off: valve

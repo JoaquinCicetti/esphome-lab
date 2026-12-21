@@ -1,0 +1,21 @@
+# Secrets
+secrets.yaml
+
+# ESPHome build output
+.esphome/
+**/.esphome/
+/.pioenvs/
+/.piolibdeps/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+.venv/
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
