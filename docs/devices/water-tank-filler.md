@@ -6,6 +6,8 @@ A NodeMCU-32S reads a cheap resistive water level sensor and drives a 5 V soleno
 - **Hub:** ESPHome native API (Home Assistant or your own hub). No MQTT.
 - **Build:** hand soldered on a 7 × 9 cm perfboard, in a 3D printed case.
 
+[See it in 3D](../showcase/water-tank-filler): open the case and look at every part on the board.
+
 ## How it works
 
 1. Every 5 seconds the ESP32 powers the sensor from GPIO25, waits 100 ms, reads the voltage on GPIO34 and powers the sensor off again. Keeping the sensor off between readings slows down corrosion of its copper traces.
