@@ -10,6 +10,9 @@ hero:
     alt: ESPHome Lab
   actions:
     - theme: brand
+      text: See it in 3D
+      link: /showcase/water-tank-filler
+    - theme: alt
       text: Water tank filler
       link: /devices/water-tank-filler
     - theme: alt

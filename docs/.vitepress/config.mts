@@ -10,6 +10,7 @@ export default defineConfig({
   themeConfig: {
     logo: '/favicon.svg',
     nav: [
+      { text: 'Showcase', link: '/showcase/water-tank-filler' },
       { text: 'Getting started', link: '/getting-started' },
       { text: 'Devices', link: '/devices/' },
       { text: 'Shared packages', link: '/packages' },
@@ -27,6 +28,7 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/devices/' },
           { text: 'Water tank filler', link: '/devices/water-tank-filler' },
+          { text: 'Water tank filler in 3D', link: '/showcase/water-tank-filler' },
         ],
       },
     ],
