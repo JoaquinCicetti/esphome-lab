@@ -4,7 +4,7 @@ A NodeMCU-32S reads a cheap resistive water level sensor and drives a 5 V soleno
 
 - **Config:** [`devices/water-tank-filler/water-tank-filler.yaml`](https://github.com/JoaquinCicetti/esphome-lab/blob/main/devices/water-tank-filler/water-tank-filler.yaml)
 - **Hub:** ESPHome native API (Home Assistant or your own hub). No MQTT.
-- **Build:** hand soldered on a 7 × 9 cm perfboard, in a 3D printed case.
+- **Build:** hand soldered on a 7 × 5 cm perfboard, in a 3D printed case.
 
 [See it in 3D](../showcase/water-tank-filler): open the case and look at every part on the board.
 
@@ -88,7 +88,7 @@ Don't feed J1 and USB at the same time unless your board has a diode on its USB 
 | Qty | Part | Notes |
 | --- | --- | --- |
 | 1 | NodeMCU-32S ESP32 dev board, 38 pins | Other ESP32 boards work with new pin positions |
-| 1 | Perfboard 7 × 9 cm, single sided, 2.54 mm | 24 × 30 holes |
+| 1 | Perfboard 7 × 5 cm, single sided, 2.54 mm | 24 × 18 holes |
 | 2 | Female header, 19 pins | Or 20 pin strips cut down. Lets you swap the ESP32 |
 | 2 | Screw terminal, 2 pins, 5.08 mm | J1 power, J2 valve |
 | 1 | Male header, 3 pins, 2.54 mm | J3 sensor |
@@ -101,13 +101,17 @@ Don't feed J1 and USB at the same time unless your board has a diode on its USB 
 | 1 | 5 V solenoid valve | Normally closed |
 | 1 | 5 V power supply, 2 A or more | |
 | 1 | 3 wire cable with female Dupont ends | From J3 to the sensor |
-| - | Tinned bare wire and insulated hookup wire in 4 colours | Bridges and jumpers |
+| - | Tinned bare wire | Solder side bridges |
 
 For the case: 4 × M2 × 6 mm self tapping screws for the board, 4 × M3 × 8 mm self tapping screws for the lid, and 2 × PG7 cable glands.
 
 ## Perfboard layout
 
-Holes are named by column letter (A to X) and row number (1 to 30). The NodeMCU-32S sits on female headers in column L (left side, rows 11 to 29) and column V (right side). If your board's pin rows are 0.9" apart instead of 1.0", put the right header in column U.
+Holes are named by column letter (A to X, along the 7 cm side) and row number (1 to 18). The NodeMCU-32S lies sideways on female headers in rows 8 and 18, columns B to T, with its USB connector toward column A. The 5V pin goes in B8 and the 3V3 pin in T8. If your board's pin rows are 0.9" apart instead of 1.0", put the second header in row 17.
+
+::: warning Coming from the 7 × 9 cm version?
+J1 and J3 are the other way round. With the screw terminals away from you, J1 is now +5 V then GND from left to right, and J3 is −, +, S.
+:::
 
 ### Component side
 
@@ -123,50 +127,40 @@ The board is flipped, so everything is mirrored left to right. Column A is now o
 
 | Part | Holes |
 | --- | --- |
-| J1 power terminal | A3 = GND, A5 = +5 V |
-| J2 valve terminal | A9 = V+, A11 = V− |
-| J3 sensor header | A22 = S, A23 = +, A24 = − |
-| C1 470 µF | E3 = −, E5 = + |
-| D1 1N4007 | F6 = band (cathode), F10 = anode |
-| Q1 | G14 = C, H14 = B, I14 = E, flat face toward row 13 |
-| R1 220 Ω, standing | H15 and H16 |
-| R2 10 kΩ, standing | I15 and I16 |
-| Female headers | L11 to L29 and V11 to V29 |
+| J1 power terminal | B2 = +5 V, D2 = GND |
+| J2 valve terminal | F2 = V+, H2 = V− |
+| J3 sensor header | R2 = −, S2 = +, T2 = S |
+| C1 470 µF | O2 = +, O4 = − |
+| D1 1N4007 | F5 = band (cathode), J5 = anode |
+| Q1 | J2 = C, K2 = B, L2 = E, flat face toward row 1 |
+| R1 220 Ω, standing | K5 (body) and K7 |
+| R2 10 kΩ, standing | L4 (body) and K4 |
+| Female headers | B8 to T8 and B18 to T18 |
 
 ### Solder side bridges
 
-Use bare tinned wire (resistor leg offcuts are fine) or solder blobs between neighbouring holes.
+Use bare tinned wire (resistor leg offcuts are fine) or solder blobs between neighbouring holes. There are no jumpers on the component side.
 
 | Net | Bridges |
 | --- | --- |
-| GND | A3 to J3 along row 3, J3 down to J24, A24 to L24 along row 24, I14 to J14, I16 to J16 |
-| +5 V | A5 to H5 along row 5, B5 down to B9, A9 to B9, F5 to F6, B8 to C8, K29 to L29 |
-| Valve − | A11 to G11 along row 11, G11 down to G14, F10 to F11 |
-| Base | H14 to H15, H15 to I15 |
-| GPIO26 | H16 to H17, K20 to L20 |
-| GPIO34 / S | A22 to B22, K15 to L15 |
-| GPIO25 / + | A23 to B23, K19 to L19 |
+| +5 V | B1 to O1 along row 1, B1 down to B8, F1 down to F5, O1 to O2 |
+| GND | D2 down to D6, D6 to N6 along row 6, G6 to G8, L2 to L6, N4 to N6, N4 to R4, R4 up to R2 |
+| Valve − | H2 to J2, J2 down to J5 |
+| Base | K2 down to K5 |
+| GPIO26 | K7 to K8 |
+| GPIO25 / + | L8 to L7, L7 to O7, O7 up to O5, O5 to S5, S5 up to S2 |
+| GPIO34 / S | P8 up to P6, P6 to T6, T6 up to T2 |
 
-### Insulated jumpers (component side)
-
-| Wire | From | To | Net |
-| --- | --- | --- | --- |
-| W1 red | C8 | K29 | +5 V to the ESP32 5V pin |
-| W2 green | B22 | K15 | Sensor S to GPIO34 |
-| W3 blue | B23 | K19 | Sensor + to GPIO25 |
-| W4 yellow | H17 | K20 | R1 to GPIO26 |
-
-The jumpers can cross each other on the component side. They are insulated.
+R1 passes over the GND wire at K6. Don't solder K5 or K7 to it.
 
 ### Soldering order and checks
 
 1. Solder side bridges first, while the board is empty.
 2. Then low parts: D1, R1, R2, Q1. Watch the pin order of Q1.
 3. Then the female headers (plug the ESP32 in while soldering so they stay straight), the terminals, J3 and C1 (watch the + side).
-4. Last, the four jumpers.
-5. Before powering: with a multimeter, check there is no short between +5 V and GND, and that I14 and I15 are not bridged by accident.
-6. First power up without the valve. Turn **Valve** on and off from Home Assistant and measure from J2 V− to GND: about 0.1 V when on, 5 V when off.
-7. Then connect the valve.
+4. Before powering: with a multimeter, check there is no short between +5 V and GND, and that K2 (base) is not bridged to J2 or L2 by accident.
+5. First power up without the valve. Turn **Valve** on and off from Home Assistant and measure from J2 V− to GND: about 0.1 V when on, 5 V when off.
+6. Then connect the valve.
 
 ## Calibration
 
@@ -180,9 +174,9 @@ The sensing traces are only about 4 cm long, and the reading is not linear. Moun
 
 ## 3D printed case
 
-The case is a box and a lid, about 87 × 107 × 37 mm when closed.
+The case is a box and a lid, about 87 × 67 × 37 mm when closed.
 
-- **Box:** four standoffs for the perfboard, M3 posts in the corners for the lid, two PG7 cable gland holes on the left wall (valve and power, sensor), a USB opening on the front wall lined up with the ESP32, vent slots on the right wall and two countersunk holes in the floor for wall mounting.
+- **Box:** four standoffs for the perfboard, M3 posts in the corners for the lid, two PG7 cable gland holes on the back wall (power and valve, sensor), a USB opening on the left wall lined up with the ESP32, vent slots on the right wall and two countersunk holes in the floor for wall mounting.
 - **Lid:** a locating lip that drops inside the walls, countersunk screw holes, and a water drop with three waves set into the top.
 
 Files in `devices/water-tank-filler/case/`:
