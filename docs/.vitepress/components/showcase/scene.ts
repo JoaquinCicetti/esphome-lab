@@ -9,10 +9,10 @@ import { BOARD, createPerfboard, LABEL_POINTS } from './perfboard'
 import type { StopId } from './stops'
 
 // Sizes from case.scad, in millimetres.
-const CASE = { width: 87.4, length: 107.4, height: 34.4, lid: 2.4 }
+const CASE = { width: 87.4, length: 67.4, height: 34.4, lid: 2.4 }
 const BOARD_INSET = 8.7
 const BOARD_TOP = 9
-const GLAND = { z: BOARD_TOP + 14, rows: [64, 26] }
+const GLAND = { z: BOARD_TOP + 14, columns: [16, 51.5] }
 
 const MAT_COLOR = '#1d5a57'
 const MAT_LINE = '#3f8580'
@@ -66,7 +66,7 @@ function boardPose(x: number, y: number, offset: [x: number, y: number, z: numbe
   return { ...BOARD_ONLY, target, camera: target.clone().add(new THREE.Vector3(...offset)) }
 }
 
-const SCHEMATIC_POSE = boardPose(35, 45, [0, 230, 60])
+const SCHEMATIC_POSE = boardPose(35, 25, [0, 230, 60])
 
 const POSES: Record<StopId, Pose> = {
   case: {
@@ -85,10 +85,10 @@ const POSES: Record<StopId, Pose> = {
     target: new THREE.Vector3(0, 62, 0),
     camera: new THREE.Vector3(-215, 165, 255),
   },
-  brain: boardPose(42, 38, [50, 120, 108]),
-  power: boardPose(12, 74, [-75, 70, 45]),
-  valve: boardPose(16, 55, [-52, 80, 52]),
-  sensor: boardPose(16, 30, [-75, 70, 54]),
+  brain: boardPose(35, 20, [50, 120, 108]),
+  power: boardPose(24, 42, [-45, 95, -65]),
+  valve: boardPose(28, 36, [-8, 118, -12]),
+  sensor: boardPose(50, 40, [45, 85, -65]),
   'solder-side': {
     ...BOARD_ONLY,
     boardLift: 26,
@@ -139,13 +139,11 @@ function createMat() {
 
 function createGlands(material: THREE.Material) {
   const group = new THREE.Group()
-  for (const row of GLAND.rows) {
+  for (const column of GLAND.columns) {
     const nut = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 5, 6), material)
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 7.4, 8, 32), material)
-    nut.rotation.z = Math.PI / 2
-    cap.rotation.z = Math.PI / 2
-    nut.position.set(-2.5, BOARD_INSET + row, GLAND.z)
-    cap.position.set(-9, BOARD_INSET + row, GLAND.z)
+    nut.position.set(BOARD_INSET + column, CASE.length + 2.5, GLAND.z)
+    cap.position.set(BOARD_INSET + column, CASE.length + 9, GLAND.z)
     group.add(nut, cap)
   }
   return group

@@ -19,7 +19,7 @@ export const STOPS: Array<Stop> = [
     id: 'case',
     label: 'Case',
     title: 'Water tank filler',
-    text: 'It keeps a tank between two levels and closes the valve on its own if filling takes too long. The printed case is about 87 × 107 × 37 mm. The mat under it has 1 cm squares.',
+    text: 'It keeps a tank between two levels and closes the valve on its own if filling takes too long. The printed case is about 87 × 67 × 37 mm. The mat under it has 1 cm squares.',
     parts: [],
   },
   {
@@ -70,7 +70,7 @@ export const STOPS: Array<Stop> = [
     id: 'solder-side',
     label: 'Solder side',
     title: 'Bridges under the board',
-    text: 'The board is flipped, so column A is now on the right. Bare tinned wire joins the holes, and four insulated jumpers on the other side do the rest.',
+    text: 'The board is flipped, so column A is now on the right. Bare tinned wire joins the holes, with no jumpers on the other side.',
     parts: [],
   },
   {

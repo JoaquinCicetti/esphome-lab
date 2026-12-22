@@ -1,4 +1,4 @@
-// Water tank filler case: box + lid for a 7 x 9 cm perfboard with a NodeMCU-32S.
+// Water tank filler case: box + lid for a 7 x 5 cm perfboard with a NodeMCU-32S.
 // Every size is in millimetres. Change the parameters, then render each part:
 //   part = "box";  or  part = "lid";  or  part = "both"; (preview only)
 // The STL files next to this file were made by build_stl.py, which mirrors
@@ -9,7 +9,7 @@ part = "both";
 
 /* [Perfboard] */
 board_w      = 70;    // along the columns A..X
-board_l      = 90;    // along the rows 1..30
+board_l      = 50;    // along the rows 1..18
 board_t      = 1.6;
 hole_inset   = 2.5;   // centre of the corner mounting holes from each edge
 standoff_h   = 5;     // room for the solder side
@@ -26,14 +26,15 @@ post_d       = 7;     // lid screw posts in the corners
 post_pilot   = 2.5;   // M3 self tapping screws
 
 /* [Openings] */
-usb_x        = 46.4;  // USB centre, measured on the board from its left (column A) edge
+usb_y        = 16.1;  // USB centre, measured on the board from its front (row 18) edge
 usb_w        = 13;    // fits a micro USB or USB-C plug overmould
 usb_h        = 9;
 usb_z_above_board = 13.5; // header 8.5 + dev board 1.6 + half the connector
 gland_d      = 12.5;  // PG7 cable gland. Use 16 for PG9
-gland_y      = [64.0, 26.0]; // on the board from its front (row 30) edge: valve+power, sensor
+gland_x      = [16.0, 51.5]; // on the board from its left (column A) edge: power+valve, sensor
 gland_z_above_board = 14;
-vent_n       = 5;
+vent_n       = 4;
+vent_pitch   = 11;
 
 /* [Lid] */
 lid_t        = 2.4;
@@ -42,6 +43,7 @@ lip_t        = 1.6;
 tol          = 0.3;
 lid_hole_d   = 3.4;
 deboss       = 0.8;   // depth of the water drop and waves on the lid
+deco_scale   = 0.8;   // size of the drop and waves
 
 $fn = 64;
 
@@ -76,18 +78,18 @@ module box() {
     // pilot holes
     for (p = post_pos) translate([p[0], p[1], floor_t]) cylinder(d = post_pilot, h = outer_h);
     for (p = board_holes) translate([p[0], p[1], floor_t]) cylinder(d = standoff_pilot, h = standoff_h + 1);
-    // USB opening, front wall
-    translate([bx + usb_x, -1, board_top_z + usb_z_above_board])
-      rotate([-90, 0, 0]) hull() for (dx = [-(usb_w - usb_h)/2, (usb_w - usb_h)/2])
-        translate([dx, 0, 0]) cylinder(d = usb_h, h = wall + 2);
-    // cable glands, left wall
-    for (gy = gland_y) translate([-1, by + gy, board_top_z + gland_z_above_board])
-      rotate([0, 90, 0]) cylinder(d = gland_d, h = wall + 2);
+    // USB opening, left wall
+    translate([-1, by + usb_y, board_top_z + usb_z_above_board])
+      rotate([0, 90, 0]) hull() for (dy = [-(usb_w - usb_h)/2, (usb_w - usb_h)/2])
+        translate([0, dy, 0]) cylinder(d = usb_h, h = wall + 2);
+    // cable glands, back wall
+    for (gx = gland_x) translate([bx + gx, outer_l + 1, board_top_z + gland_z_above_board])
+      rotate([90, 0, 0]) cylinder(d = gland_d, h = wall + 2);
     // vent slots, right wall
-    for (i = [0 : vent_n - 1]) translate([outer_w - wall - 1, by + 20 + i*11, outer_h - 14])
+    for (i = [0 : vent_n - 1]) translate([outer_w - wall - 1, outer_l/2 + (i - (vent_n - 1)/2)*vent_pitch - 1.2, outer_h - 14])
       cube([wall + 2, 2.4, 9]);
     // wall mount holes in the floor
-    for (y = [outer_l/2 - 22, outer_l/2 + 22]) translate([outer_w/2, y, -1]) {
+    for (x = [outer_w/2 - 22, outer_w/2 + 22]) translate([x, outer_l/2, -1]) {
       cylinder(d = 4.5, h = floor_t + 2);
       cylinder(d1 = 9, d2 = 4.5, h = 2.2);
     }
@@ -122,8 +124,10 @@ module lid() {
       cylinder(d1 = 6.6, d2 = lid_hole_d, h = 1.6 + 1);   // countersink on the outer face
     }
     // decoration on the outer face (z = 0 is the outside, the lid prints this face down)
-    translate([outer_w/2, outer_l/2 + 12, -1]) mirror([1, 0, 0]) linear_extrude(deboss + 1) drop2d();
-    for (k = [0 : 2]) translate([outer_w/2, outer_l/2 - 14 - k*7, -1]) mirror([1, 0, 0]) linear_extrude(deboss + 1) wave2d();
+    translate([outer_w/2, outer_l/2, -1]) mirror([1, 0, 0]) linear_extrude(deboss + 1) scale(deco_scale) {
+      translate([0, 12]) drop2d();
+      for (k = [0 : 2]) translate([0, -14 - k*7]) wave2d();
+    }
   }
 }
 

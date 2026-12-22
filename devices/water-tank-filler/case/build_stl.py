@@ -12,17 +12,17 @@ import trimesh
 from manifold3d import Manifold, CrossSection, JoinType
 
 # Perfboard
-board_w, board_l, board_t = 70, 90, 1.6
+board_w, board_l, board_t = 70, 50, 1.6
 hole_inset, standoff_h, standoff_d, standoff_pilot = 2.5, 5, 5.5, 1.8
 # Box
 clear, wall, floor_t, inner_h, corner_r = 6.5, 2.2, 2.4, 32, 6
 post_d, post_pilot = 7, 2.5
 # Openings
-usb_x, usb_w, usb_h, usb_z_above_board = 46.4, 13, 9, 13.5
-gland_d, gland_y, gland_z_above_board = 12.5, [64.0, 26.0], 14
-vent_n = 5
+usb_y, usb_w, usb_h, usb_z_above_board = 16.1, 13, 9, 13.5
+gland_d, gland_x, gland_z_above_board = 12.5, [16.0, 51.5], 14
+vent_n, vent_pitch = 4, 11
 # Lid
-lid_t, lip_h, lip_t, tol, lid_hole_d, deboss = 2.4, 3, 1.6, 0.3, 3.4, 0.8
+lid_t, lip_h, lip_t, tol, lid_hole_d, deboss, deco_scale = 2.4, 3, 1.6, 0.3, 3.4, 0.8, 0.8
 SEG = 64
 
 inner_w, inner_l = board_w + 2*clear, board_l + 2*clear
@@ -57,20 +57,20 @@ def box():
     m = union(solids)
     cuts = [cyl(outer_h, post_pilot, at=(x, y, floor_t)) for x, y in post_pos]
     cuts += [cyl(standoff_h + 1, standoff_pilot, at=(x, y, floor_t)) for x, y in board_holes]
-    # USB slot on the front wall (y = 0)
-    slot = CrossSection.square((usb_w - usb_h, usb_h), True).offset(usb_h/2 - 0.01, JoinType.Round, 2, SEG)
-    cuts.append(slot.extrude(wall + 2).rotate((-90, 0, 0)).translate((bx + usb_x, -1, board_top_z + usb_z_above_board))
-                .rotate((0, 0, 0)))
-    # cable glands on the left wall (x = 0)
-    for gy in gland_y:
-        cuts.append(cyl(wall + 2, gland_d).rotate((0, 90, 0)).translate((-1, by + gy, board_top_z + gland_z_above_board)))
+    # USB slot on the left wall (x = 0)
+    usb_ends = [cyl(wall + 2, usb_h, at=(0, dy, 0)) for dy in (-(usb_w - usb_h)/2, (usb_w - usb_h)/2)]
+    cuts.append(Manifold.batch_hull(usb_ends).rotate((0, 90, 0)).translate((-1, by + usb_y, board_top_z + usb_z_above_board)))
+    # cable glands on the back wall (y = outer_l)
+    for gx in gland_x:
+        cuts.append(cyl(wall + 2, gland_d).rotate((90, 0, 0)).translate((bx + gx, outer_l + 1, board_top_z + gland_z_above_board)))
     # vents on the right wall
     for i in range(vent_n):
-        cuts.append(Manifold.cube((wall + 2, 2.4, 9)).translate((outer_w - wall - 1, by + 20 + i*11, outer_h - 14)))
+        cuts.append(Manifold.cube((wall + 2, 2.4, 9)).translate(
+            (outer_w - wall - 1, outer_l/2 + (i - (vent_n - 1)/2)*vent_pitch - 1.2, outer_h - 14)))
     # wall mount holes with countersink from below
-    for y in (outer_l/2 - 22, outer_l/2 + 22):
-        cuts.append(cyl(floor_t + 2, 4.5, at=(outer_w/2, y, -1)))
-        cuts.append(cyl(2.2, 9, 4.5, at=(outer_w/2, y, -1)))
+    for x in (outer_w/2 - 22, outer_w/2 + 22):
+        cuts.append(cyl(floor_t + 2, 4.5, at=(x, outer_l/2, -1)))
+        cuts.append(cyl(2.2, 9, 4.5, at=(x, outer_l/2, -1)))
     return m - union(cuts)
 
 def drop2d():
@@ -98,9 +98,8 @@ def lid():
     for x, y in post_pos:
         cuts.append(cyl(lid_t + 2, lid_hole_d, at=(x, y, -1)))
         cuts.append(cyl(2.6, 6.6, lid_hole_d, at=(x, y, -1)))
-    cuts.append(drop2d().mirror((1, 0)).extrude(deboss + 1).translate((outer_w/2, outer_l/2 + 12, -1)))
-    for k in range(3):
-        cuts.append(wave2d().mirror((1, 0)).extrude(deboss + 1).translate((outer_w/2, outer_l/2 - 14 - k*7, -1)))
+    for shape in [drop2d().translate((0, 12))] + [wave2d().translate((0, -14 - k*7)) for k in range(3)]:
+        cuts.append(shape.scale((deco_scale, deco_scale)).mirror((1, 0)).extrude(deboss + 1).translate((outer_w/2, outer_l/2, -1)))
     return m - union(cuts)
 
 def save(m, path):
