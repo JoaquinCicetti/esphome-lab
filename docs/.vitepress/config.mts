@@ -6,7 +6,11 @@ export default defineConfig({
   base: '/esphome-lab/',
   cleanUrls: true,
   lastUpdated: true,
-  head: [['link', { rel: 'icon', href: '/esphome-lab/favicon.svg', type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: '/esphome-lab/favicon.svg', type: 'image/svg+xml' }],
+    // Counts visits with no cookies, on the live site only.
+    ['script', { type: 'module', async: '', src: 'https://joaquincicetti.com.ar/analytics.js' }],
+  ],
   themeConfig: {
     logo: '/favicon.svg',
     nav: [
