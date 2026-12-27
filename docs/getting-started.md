@@ -58,6 +58,6 @@ The first flash goes over USB. Pick the serial port when ESPHome asks. After tha
 
 ```bash
 npm install
-npm run docs:dev     # live preview at http://localhost:5173/esphome-lab/
+npm run docs:dev     # live preview at http://localhost:5173/
 npm run docs:build   # static site in docs/.vitepress/dist
 ```

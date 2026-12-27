@@ -3,14 +3,8 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   title: 'ESPHome Lab',
   description: "ESPHome devices for my smart home, from water tank fillers to whatever's next.",
-  base: '/esphome-lab/',
-  cleanUrls: true,
   lastUpdated: true,
-  head: [
-    ['link', { rel: 'icon', href: '/esphome-lab/favicon.svg', type: 'image/svg+xml' }],
-    // Counts visits with no cookies, on the live site only.
-    ['script', { type: 'module', async: '', src: 'https://joaquincicetti.com.ar/analytics.js' }],
-  ],
+  head: [['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }]],
   themeConfig: {
     logo: '/favicon.svg',
     nav: [

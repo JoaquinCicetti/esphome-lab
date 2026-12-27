@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
           <dd>{{ part.role }}</dd>
         </div>
       </dl>
-      <a :href="withBase('/devices/water-tank-filler')">Read the build guide</a>
+      <a :href="withBase('/devices/water-tank-filler.html')">Read the build guide</a>
     </section>
 
     <nav class="tour" aria-label="Showcase">
