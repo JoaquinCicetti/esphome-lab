@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ESPHome Lab has moved</title>
+    <link rel="canonical" href="https://esphome-lab.joaquincicetti.com.ar/" />
+    <script>
+      const NEW_HOME = 'https://esphome-lab.joaquincicetti.com.ar'
+      const OLD_BASE = '/esphome-lab'
+
+      // The old site had no .html in its addresses; the new one does.
+      function newPath(oldPath) {
+        const path = oldPath.replace(OLD_BASE, '') || '/'
+        const isComplete = path.endsWith('/') || path.endsWith('.html')
+        return isComplete ? path : `${path}.html`
+      }
+
+      const target = NEW_HOME + newPath(location.pathname)
+      location.replace(target + location.search + location.hash)
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=https://esphome-lab.joaquincicetti.com.ar/" />
+    </noscript>
+  </head>
+  <body>
+    <p>ESPHome Lab is now at <a href="https://esphome-lab.joaquincicetti.com.ar/">esphome-lab.joaquincicetti.com.ar</a>.</p>
+  </body>
+</html>
